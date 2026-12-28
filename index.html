@@ -62,17 +62,55 @@ form{display:grid;gap:12px}form label{display:grid;gap:4px}form input,form selec
 <meta name="theme-color" content="#215b94">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)
+  document.documentElement.classList.add('demo-installed');
+</script><style>html.demo-installed #installGate{display:none!important}</style>
 </head>
 <body>
 <main class="install-only">
-<div id="installGate" style="background:white;border:1px solid #dce4ee;border-radius:16px;padding:22px">
-<h1>Moje zadania – demo</h1>
-<p>Aby korzystać z listy zadań, zainstaluj aplikację i otwórz ją z ikony na urządzeniu.</p>
-<p style="margin:14px 0"><button class="primary" id="gateInstall">Zainstaluj aplikację</button></p>
-<p id="gateHelp" hidden>Android lub komputer: otwórz stronę w Chrome lub Edge i wybierz instalację w menu przeglądarki. iPhone: otwórz w Safari, wybierz Udostępnij → Do ekranu początkowego.</p>
-<p>Jeśli otwierasz link w Instagramie, użyj menu ⋯ i otwórz go w zewnętrznej przeglądarce.</p>
+<div id="installGate">
+<div class="preview-shell" aria-label="Przykładowy wygląd aplikacji">
+  <div class="preview-top"><span class="preview-icon">✓</span><strong>Praca</strong></div>
+  <div class="preview-tabs"><span class="preview-active">Praca</span><span>Dom</span><span>＋</span></div>
+  <div class="preview-add">＋ Dodaj zadanie</div>
+  <div class="preview-row"><i></i><div><strong>Przygotować listę płac</strong><small>Termin: dzisiaj · <b>Wysoki</b></small></div></div>
+  <div class="preview-row"><i></i><div><strong>Sprawdzić dokumenty</strong><small>Termin: jutro · <em>Średni</em></small></div></div>
+  <div class="preview-row"><i></i><div><strong>Przygotować raport</strong><small>Zadanie cykliczne · co miesiąc</small></div></div>
 </div>
-<style>main.install-only > :not(#installGate){display:none!important}</style>
+<div class="preview-caption">Podgląd przykładowy</div>
+<section class="install-panel">
+<h1>Moje zadania – demo</h1>
+<p>Zainstaluj aplikację, aby korzystać z listy zadań przez 30 dni.</p>
+<button class="primary" id="gateInstall">Zainstaluj aplikację</button>
+<div id="gateHelp" hidden>
+  <p>Jeśli instalacja nie rozpoczęła się automatycznie, skorzystaj z menu przeglądarki.</p>
+  <p><strong>Android lub komputer</strong> – w Chrome lub Edge wybierz ⋮ → Zainstaluj aplikację lub Dodaj do ekranu głównego.</p>
+  <p><strong>iPhone</strong> – w Safari wybierz Udostępnij → Do ekranu początkowego.</p>
+  <p>W Instagramie otwórz menu ⋯ i wybierz otwarcie w zewnętrznej przeglądarce.</p>
+</div>
+</section>
+</div>
+<style>
+main.install-only > :not(#installGate){display:none!important}
+main:not(.install-only) > #installGate{display:none!important}
+#installGate{max-width:620px;margin:18px auto;padding:0 12px;color:#21344b}
+.preview-shell{background:#edf3fa;border:1px solid #cfdeed;border-radius:20px;padding:18px;box-shadow:0 8px 24px #29466b18}
+.preview-top{display:flex;align-items:center;gap:10px;font-size:23px;color:#215b94}
+.preview-icon{display:grid;place-items:center;width:34px;height:34px;background:#215b94;color:white;border-radius:10px;font-size:20px}
+.preview-tabs{display:flex;gap:8px;margin:16px 0 12px}
+.preview-tabs span,.preview-add{border:1px solid #ccdbea;border-radius:9px;padding:7px 12px;background:white;font-size:14px}
+.preview-tabs .preview-active,.preview-add{background:#215b94;color:white;border-color:#215b94}
+.preview-add{display:inline-block;margin-bottom:12px}
+.preview-row{display:flex;gap:12px;align-items:flex-start;background:white;border:1px solid #d9e3ed;border-radius:12px;padding:12px;margin:8px 0}
+.preview-row i{width:17px;height:17px;border:2px solid #91a8c0;border-radius:5px;flex-shrink:0;margin-top:2px}
+.preview-row small{display:block;color:#52677e;margin-top:4px}
+.preview-row b{color:#c62828}.preview-row em{color:#a65500;font-style:normal}
+.preview-caption{text-align:center;color:#52677e;font-size:12px;margin:7px 0 16px}
+.install-panel{background:white;border:1px solid #dce4ee;border-radius:16px;padding:20px}
+.install-panel h1{margin-top:0}.install-panel button{margin-top:8px}
+#gateHelp{margin-top:14px;border-top:1px solid #dce4ee}
+</style>
 <div id="trialLock" hidden style="background:white;border:1px solid #dce4ee;border-radius:16px;padding:22px">
 <h1>Okres demo dobiegł końca</h1>
 <p>Po 30 dniach edycja w demo jest wyłączona. Twoje zapisane zadania są nadal dostępne do eksportu.</p>
@@ -404,9 +442,11 @@ document.addEventListener('visibilitychange',checkDemoTrial);
 setInterval(checkDemoTrial,30000);
 </script>
 <script>
+let gatePrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();gatePrompt=e});
 document.getElementById('gateInstall').onclick=async()=>{
-  if(typeof installPrompt!=='undefined'&&installPrompt){
-    const prompt=installPrompt;installPrompt=null;
+  if(gatePrompt){
+    const prompt=gatePrompt;gatePrompt=null;
     try{await prompt.prompt();await prompt.userChoice;return}catch(e){}
   }
   document.getElementById('gateHelp').hidden=false;
