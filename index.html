@@ -64,7 +64,15 @@ form{display:grid;gap:12px}form label{display:grid;gap:4px}form input,form selec
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
-<main>
+<main class="install-only">
+<div id="installGate" style="background:white;border:1px solid #dce4ee;border-radius:16px;padding:22px">
+<h1>Moje zadania – demo</h1>
+<p>Aby korzystać z listy zadań, zainstaluj aplikację i otwórz ją z ikony na urządzeniu.</p>
+<p style="margin:14px 0"><button class="primary" id="gateInstall">Zainstaluj aplikację</button></p>
+<p id="gateHelp" hidden>Android lub komputer: otwórz stronę w Chrome lub Edge i wybierz instalację w menu przeglądarki. iPhone: otwórz w Safari, wybierz Udostępnij → Do ekranu początkowego.</p>
+<p>Jeśli otwierasz link w Instagramie, użyj menu ⋯ i otwórz go w zewnętrznej przeglądarce.</p>
+</div>
+<style>main.install-only > :not(#installGate){display:none!important}</style>
 <div id="trialLock" hidden style="background:white;border:1px solid #dce4ee;border-radius:16px;padding:22px">
 <h1>Okres demo dobiegł końca</h1>
 <p>Po 30 dniach edycja w demo jest wyłączona. Twoje zapisane zadania są nadal dostępne do eksportu.</p>
@@ -102,6 +110,8 @@ form{display:grid;gap:12px}form label{display:grid;gap:4px}form input,form selec
 <label>Data następnego wykonania<input id="nextDate" type="date" required></label>
 <div class="actions"><button type="button" id="nextCancel">Anuluj</button><button class="primary">Zakończ i dodaj kolejne</button></div></form></dialog>
 <script>
+const installedDemo=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+</script><script>if(installedDemo){
 const $=id=>document.getElementById(id);
 const key='moj-menadzer-zadan-demo-v1';
 function demoDate(offset){
@@ -344,7 +354,7 @@ e.target.value='';
 render();
 let displayedDay=iso(new Date());
 setInterval(()=>{const day=iso(new Date());if(day!==displayedDay){displayedDay=day;render()}},60000);
-</script>
+}</script>
 <script>
 let installPrompt=null;
 const installButton=document.getElementById('install');
@@ -373,12 +383,14 @@ document.getElementById('resetDemo').onclick=()=>{
 const trialStartKey='moj-menadzer-zadan-demo-trial-start-v1';
 const trialLength=30*24*60*60*1000;
 let trialStart=Date.now();
-try {
+if(installedDemo)try {
   const saved=Number(localStorage.getItem(trialStartKey));
   if(Number.isFinite(saved)&&saved>0)trialStart=saved;
   else localStorage.setItem(trialStartKey,String(trialStart));
 } catch(e) { document.getElementById('trialInfo').textContent='Nie można zapisać daty rozpoczęcia demo.'; }
 function checkDemoTrial(){
+  document.querySelector('main').classList.toggle('install-only',!installedDemo);
+  if(!installedDemo)return;
   const remaining=trialStart+trialLength-Date.now();
   const locked=remaining<=0;
   document.querySelector('main').classList.toggle('trial-locked',locked);
@@ -391,5 +403,17 @@ checkDemoTrial();
 document.addEventListener('visibilitychange',checkDemoTrial);
 setInterval(checkDemoTrial,30000);
 </script>
-</body>
+<script>
+document.getElementById('gateInstall').onclick=async()=>{
+  if(typeof installPrompt!=='undefined'&&installPrompt){
+    const prompt=installPrompt;installPrompt=null;
+    try{await prompt.prompt();await prompt.userChoice;return}catch(e){}
+  }
+  document.getElementById('gateHelp').hidden=false;
+};
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('gateHelp').hidden=false;
+  document.getElementById('gateHelp').textContent='Aplikacja została zainstalowana. Otwórz ją z ikony na urządzeniu.';
+});
+</script></body>
 </html>
