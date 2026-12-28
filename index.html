@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moje zadania – demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#203047;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 20px 60px}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em}h2{font-size:20px}
+.sub,.meta{color:#53647a}.header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button,select,input{font:inherit}button{cursor:pointer;border:1px solid #c7d2df;border-radius:10px;padding:9px 14px;background:white;color:#24374d}
+button.primary{background:#215b94;color:white;border-color:#215b94}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5293d0;outline-offset:3px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.stat{background:white;border:1px solid #dce4ee;border-radius:14px;padding:14px}.stat strong{display:block;font-size:26px}.stat span{font-size:14px;color:#53647a}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button[aria-pressed=true]{background:#dcecff;border-color:#75a4d5;color:#164a7e}
+section{margin-top:22px}.section-title{display:flex;align-items:center;gap:10px;margin-bottom:8px}.badge{background:#e2e8f0;border-radius:20px;padding:2px 9px;font-size:13px;color:#41546c}
+.task{display:flex;align-items:flex-start;gap:13px;background:white;border:1px solid #dce4ee;border-radius:12px;padding:15px;margin:7px 0}
+.task input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#23765a;cursor:pointer;margin:1px 0}
+.task label{cursor:pointer;flex:none}.body{flex:1;min-width:0}.name{font-weight:600;overflow-wrap:anywhere}.meta{font-size:14px;margin-top:3px}.late{color:#a32e23}.done .name{text-decoration:line-through;color:#66758a}.edit{font-size:13px;padding:5px 9px}
+.empty{padding:14px;color:#53647a}.foot{margin-top:25px;font-size:14px;color:#53647a;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+dialog{border:1px solid #c7d2df;border-radius:16px;width:min(440px,94vw);padding:22px;color:#203047}dialog::backdrop{background:#20304766}
+form{display:grid;gap:12px}form label{display:grid;gap:4px}form input,form select{min-width:0;width:100%;border:1px solid #b7c3d0;border-radius:8px;padding:9px}.actions{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:480px){main{padding:16px 10px 40px}.stat{padding:9px}.task{padding:11px;gap:8px}.stat span{font-size:12px}}
+[hidden]{display:none!important}
+.checks{margin-top:10px;border-top:1px solid #e0e6ee;padding-top:8px;font-size:14px}
+.checks summary{cursor:pointer;color:#215b94;font-weight:600}
+.checkrow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.task .checkrow input[type=checkbox]{width:18px;height:18px;margin:0}
+.checkrow label{flex:1;overflow-wrap:anywhere;cursor:pointer}
+.checkrow .checked{text-decoration:line-through;color:#66758a}
+.removeCheck{font-size:12px;padding:3px 8px}
+.addCheck{display:flex;gap:6px;margin-top:8px}
+.addCheck input{min-width:0;flex:1;border:1px solid #b7c3d0;border-radius:8px;padding:6px}
+.addCheck button{padding:5px 9px;font-size:13px}
+.priority-high{color:#c62828;font-weight:600}
+.priority-medium{color:#b85b00;font-weight:600}
+.task.overdue-task{background:#ffdddd;border:1px solid #d64545}
+.deleteDone{color:#a32e23;border-color:#e2b9b5;font-size:13px;padding:5px 9px}
+.taskActions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.archiveOption{display:flex;align-items:center;gap:8px;color:#53647a;font-size:14px;margin:12px 0}
+.topics{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:20px;padding:12px;background:white;border:1px solid #dce4ee;border-radius:12px}
+#topicTabs{display:flex;gap:6px;flex-wrap:wrap}
+#topicTabs button[aria-pressed=true]{background:#215b94;color:white;border-color:#215b94}
+#topicTabs button.due-today{background:#ffdddd;color:#85231c;border-color:#d64545}
+#topicTabs button.due-soon{background:#ffe0b5;color:#793c00;border-color:#d78322}
+#topicTabs button.due-week{background:#fff1a8;color:#654d00;border-color:#c3a12a}
+#topicTabs button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+.topicAction{font-size:14px;padding:7px 10px}
+.topicMenuButton{font-size:20px;line-height:1;padding:5px 10px;color:#53647a;border-color:transparent;background:transparent}
+.topicMenuButton:hover{background:#e2e8f0}
+.danger{color:#a32e23;border-color:#e2b9b5}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Moje zadania">
+<meta property="og:description" content="Menedżer zadań z terminami, zakładkami i zadaniami cyklicznymi.">
+<meta property="og:url" content="https://agnieszkalenart24.github.io/moje-zadania-demo/">
+<meta property="og:image" content="https://agnieszkalenart24.github.io/moje-zadania-demo/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="theme-color" content="#215b94">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<main>
+<div id="trialLock" hidden style="background:white;border:1px solid #dce4ee;border-radius:16px;padding:22px">
+<h1>Okres demo dobiegł końca</h1>
+<p>Po 30 dniach edycja w demo jest wyłączona. Twoje zapisane zadania są nadal dostępne do eksportu.</p>
+<p style="margin:12px 0"><button class="primary" id="exportTrial">Zapisz kopię listy</button></p>
+<p><a href="https://agnieszkalenart24.github.io/moje-zadania/" target="_blank" rel="noopener">Otwórz pełną wersję</a></p>
+<p>W pełnej wersji wybierz „Wczytaj kopię”. Import zastąpi znajdującą się tam listę.</p>
+</div>
+<style>main.trial-locked > :not(#trialLock){display:none!important}</style><div style="background:#fff1c7;border:1px solid #e4c66b;border-radius:12px;padding:12px;margin-bottom:16px"><strong>Wersja demonstracyjna</strong><p>Przykładowe dane do wypróbowania aplikacji.</p><p id="trialInfo" role="status"></p><button id="resetDemo" style="margin-top:8px">Przywróć przykłady</button></div>
+<div class="header"><div><h1 id="pageTitle">Moje zadania</h1><p class="sub" id="now"></p></div></div>
+<div class="topics"><nav id="topicTabs" aria-label="Tematy zadań"></nav><button class="topicMenuButton" id="topicMenu" title="Opcje aktywnej zakładki" aria-label="Opcje aktywnej zakładki">⋯</button><button class="topicAction" id="addTopic">+ Nowa zakładka</button></div>
+<div class="header" style="margin-top:12px"><button class="primary" id="new">+ Dodaj zadanie</button><button id="install" hidden>Zainstaluj aplikację</button></div>
+<div class="summary"><div class="stat"><strong id="openCount">0</strong><span>Do wykonania</span></div><div class="stat"><strong id="lateCount" class="late">0</strong><span>Zaległe</span></div><div class="stat"><strong id="doneCount">0</strong><span>Zakończone</span></div></div>
+<nav class="tabs" aria-label="Widok listy"><button data-view="all" aria-pressed="true">Do wykonania</button><button data-view="today" aria-pressed="false">Na dziś</button><button data-view="week" aria-pressed="false">Najbliższe 7 dni</button><button data-view="late" aria-pressed="false">Zaległe</button><button data-view="done" aria-pressed="false">Zakończone</button></nav>
+<label class="archiveOption" id="archiveOption" hidden><input type="checkbox" id="showArchive"> Pokaż też zakończone ponad 14 dni temu</label>
+<div id="list"></div>
+<div class="foot"><button id="backup">Zapisz kopię listy</button><button id="restore">Wczytaj kopię</button><input id="file" type="file" accept=".json,application/json" hidden><span id="notice" role="status">Postęp zapisuje się w tej przeglądarce.</span></div>
+</main>
+<dialog id="dialog"><form id="form"><h2 id="formTitle">Dodaj zadanie</h2>
+<label>Zakładka<select id="taskTopic"></select></label>
+<label>Zadanie<input id="name" required></label>
+<label>Termin<input id="date" type="date"></label>
+<label>Opis terminu (opcjonalnie)<input id="dateLabel" placeholder="np. Około 5 stycznia"></label>
+<label>Priorytet<select id="priority"><option>Nieustalony</option><option>Wysoki</option><option>Średni</option><option>Niski</option></select></label>
+<label>Powtarzanie<select id="repeat"><option value="none">Jednorazowo</option><option value="weekly">Co tydzień</option><option value="monthly">Co miesiąc</option><option value="yearly">Co rok</option><option value="custom">Wybierz kolejny termin po wykonaniu</option></select></label>
+<label id="monthOption" hidden>Dzień miesiąca (puste = dzień terminu)<input id="monthDay" type="number" min="1" max="31" placeholder="np. 20"></label>
+<div class="actions"><button type="button" id="cancel">Anuluj</button><button class="primary">Zapisz</button></div>
+</form></dialog>
+<dialog id="topicDialog"><form id="topicForm"><h2 id="topicTitle">Nowa zakładka</h2><label>Nazwa zakładki<input id="topicName" maxlength="60" required placeholder="np. Praca"></label><div class="actions"><button type="button" id="topicCancel">Anuluj</button><button class="primary">Zapisz</button></div></form></dialog>
+<dialog id="topicOptions"><form method="dialog"><h2 id="optionsTitle">Opcje zakładki</h2><button type="button" id="renameTopic">Zmień nazwę</button><button type="button" class="danger" id="deleteTopic">Usuń zakładkę</button><div class="actions"><button>Zamknij</button></div></form></dialog>
+<dialog id="deleteTopicDialog"><form id="deleteTopicForm"><h2>Usuń zakładkę</h2><p id="deleteTopicInfo"></p>
+<label id="dispositionLabel">Co zrobić z zadaniami?<select id="disposition"></select></label>
+<div class="actions"><button type="button" id="deleteTopicCancel">Anuluj</button><button class="danger">Usuń zakładkę</button></div>
+</form></dialog>
+<dialog id="nextDialog"><form id="nextForm"><h2>Termin kolejnego zadania</h2><p class="sub" id="nextName"></p>
+<label>Data następnego wykonania<input id="nextDate" type="date" required></label>
+<div class="actions"><button type="button" id="nextCancel">Anuluj</button><button class="primary">Zakończ i dodaj kolejne</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const key='moj-menadzer-zadan-demo-v1';
+function demoDate(offset){
+  const d=new Date();d.setDate(d.getDate()+offset);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+let tasks=[
+  {id:1,topicId:1,name:'Przygotować przykładową listę płac',date:demoDate(0),priority:'Wysoki',done:false,checks:[{id:1,text:'Sprawdzić naliczenia',done:false},{id:2,text:'Sprawdzić dokumenty',done:false}]},
+  {id:2,topicId:1,name:'Przygotować raport miesięczny',date:demoDate(2),priority:'Średni',repeat:'monthly',anchorDate:demoDate(2),done:false},
+  {id:3,topicId:1,name:'Uporządkować dokumenty',date:demoDate(5),priority:'Niski',done:false},
+  {id:4,topicId:2,name:'Zrobić zakupy',date:demoDate(1),priority:'Nieustalony',done:false},
+  {id:5,topicId:2,name:'Sprawdzić plan tygodnia',date:demoDate(-1),priority:'Niski',done:true,doneAt:Date.now()-86400000}
+];
+try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))tasks=parsed}}
+catch(e){$('notice').textContent='Nie można odczytać zapisu demonstracyjnego.'}
+let topics=[{id:1,name:'Praca'},{id:2,name:'Dom'}],activeTopic=1;
+const topicKey=key+'-topics';
+try{
+const saved=JSON.parse(localStorage.getItem(topicKey)||'null');
+if(saved&&Array.isArray(saved.topics)){topics=saved.topics;activeTopic=topics.some(x=>x.id===saved.activeTopic)?saved.activeTopic:(topics[0]?.id??null)}
+}catch(e){$('notice').textContent='Nie można odczytać zakładek.'}
+function topicOf(t){return t.topicId||1}
+function save(){try{localStorage.setItem(key,JSON.stringify(tasks));localStorage.setItem(topicKey,JSON.stringify({topics,activeTopic}));$('notice').textContent='Zapisano w tej przeglądarce.'}catch(e){$('notice').textContent='Zapis niedostępny. Zapisz kopię listy.'}}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateText(s){return s?s.split('-').reverse().join('.'):'Nieustalony'}
+const archiveAge=14*24*60*60*1000;
+function archived(t){return !!(t.done&&Number.isFinite(t.doneAt)&&Date.now()-t.doneAt>=archiveAge)}
+function taskId(){return Math.max(Date.now(),0,...tasks.map(t=>t.id))+1}
+const repeatNames={none:'',weekly:'Co tydzień',monthly:'Co miesiąc',yearly:'Co rok',custom:'Termin wybierany po wykonaniu'};
+function nextOccurrence(t){
+const parts=t.date.split('-').map(Number),[y,m,d]=parts;
+const anchor=(t.anchorDate||t.date).split('-').map(Number);
+function stamp(year,month,day){return new Date(Date.UTC(year,month-1,day)).toISOString().slice(0,10)}
+function lastDay(year,month){return new Date(Date.UTC(year,month,0)).getUTCDate()}
+if(t.repeat==='weekly')return stamp(y,m,d+7);
+if(t.repeat==='monthly'){
+const first=new Date(Date.UTC(y,m,1)),ny=first.getUTCFullYear(),nm=first.getUTCMonth()+1;
+const day=Number(t.monthDay)||anchor[2];
+return stamp(ny,nm,Math.min(day,lastDay(ny,nm)));
+}
+if(t.repeat==='yearly')return stamp(y+1,anchor[1],Math.min(anchor[2],lastDay(y+1,anchor[1])));
+return '';
+}
+function finishTask(t,date){
+if(t.repeat&&t.repeat!=='none'&&!t.nextId){
+const id=taskId();
+tasks.push({id,name:t.name,date,topicId:topicOf(t),priority:t.priority,repeat:t.repeat,monthDay:t.monthDay,anchorDate:t.anchorDate||t.date,checks:(t.checks||[]).map(c=>({...c,done:false})),done:false});
+t.nextId=id;
+}
+t.done=true;t.doneAt=Date.now();save();render();
+}
+let pendingTask=null;
+function changeDone(t,checked){
+if(!checked){t.done=false;delete t.doneAt;save();render();return}
+if(t.repeat&&t.repeat!=='none'&&!t.nextId){
+if(t.repeat==='custom'){
+pendingTask=t;$('nextName').textContent=t.name;$('nextDate').value='';$('nextDate').min=t.date||'';$('nextDate').setCustomValidity('');$('nextDialog').showModal();return;
+}
+if(!t.date){t.done=true;t.doneAt=Date.now();save();render();return}
+finishTask(t,nextOccurrence(t));return;
+}
+t.done=true;t.doneAt=Date.now();save();render();
+}
+$('nextCancel').onclick=()=>$('nextDialog').close();
+$('nextDialog').onclose=()=>{pendingTask=null;render()};
+$('nextDate').oninput=()=>$('nextDate').setCustomValidity('');
+$('nextForm').onsubmit=e=>{
+e.preventDefault();if(!pendingTask)return;
+const date=$('nextDate').value;
+if(pendingTask.date&&date<=pendingTask.date){$('nextDate').setCustomValidity('Wybierz datę późniejszą niż obecny termin.');$('nextDate').reportValidity();return}
+finishTask(pendingTask,date);$('nextDialog').close();
+};
+let view='all',editing=null;
+const openChecks=new Map();
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+function renderTopics(today,threeDays,sevenDays){
+const root=$('topicTabs');root.replaceChildren();
+const title=topics.find(x=>x.id===activeTopic)?.name||'Moje zadania';
+$('pageTitle').textContent=title;document.title=title+' – Menedżer zadań';
+$('topicMenu').hidden=activeTopic===null;
+$('new').disabled=activeTopic===null;
+for(const topic of topics){
+const button=el('button','',topic.name);button.setAttribute('aria-pressed',String(topic.id===activeTopic));
+const dates=tasks.filter(t=>topicOf(t)===topic.id&&!t.done&&t.date).map(t=>t.date);
+let urgency='',description='';
+if(dates.includes(today)){urgency='due-today';description='Zadania na dziś'}
+else if(dates.some(d=>d>today&&d<=threeDays)){urgency='due-soon';description='Zadania w ciągu 3 następnych dni'}
+else if(dates.some(d=>d>threeDays&&d<=sevenDays)){urgency='due-week';description='Zadania za 4–7 dni'}
+if(urgency){button.className=urgency;button.title=description;button.setAttribute('aria-label',topic.name+' – '+description)}
+button.onclick=()=>{activeTopic=topic.id;save();render()};root.append(button);
+}
+}
+let topicEditing=null;
+function topicForm(id){
+topicEditing=id;const topic=topics.find(x=>x.id===id);
+$('topicTitle').textContent=topic?'Zmień nazwę zakładki':'Nowa zakładka';
+$('topicName').value=topic?topic.name:'';$('topicName').setCustomValidity('');$('topicDialog').showModal();
+}
+$('addTopic').onclick=()=>topicForm(null);
+$('topicMenu').onclick=()=>{
+const topic=topics.find(x=>x.id===activeTopic);if(!topic)return;
+$('optionsTitle').textContent='Opcje zakładki „'+topic.name+'”';$('topicOptions').showModal();
+};
+$('renameTopic').onclick=()=>{$('topicOptions').close();topicForm(activeTopic)};
+$('deleteTopic').onclick=()=>{
+const topic=topics.find(x=>x.id===activeTopic);if(!topic)return;
+$('topicOptions').close();
+const count=tasks.filter(t=>topicOf(t)===topic.id).length,others=topics.filter(x=>x.id!==topic.id);
+$('deleteTopicInfo').textContent='Zakładka „'+topic.name+'”. Liczba zadań, razem z zakończonymi: '+count+'.';
+$('dispositionLabel').hidden=count===0;$('disposition').replaceChildren();
+for(const other of others){const option=el('option','','Przenieś do: '+other.name);option.value='move:'+other.id;$('disposition').append(option)}
+const remove=el('option','','Usuń także wszystkie zadania');remove.value='delete';$('disposition').append(remove);
+$('deleteTopicDialog').showModal();
+};
+$('deleteTopicCancel').onclick=()=>$('deleteTopicDialog').close();
+$('deleteTopicForm').onsubmit=e=>{
+e.preventDefault();const count=tasks.filter(t=>topicOf(t)===activeTopic).length,choice=$('disposition').value;
+if(count&&choice==='delete'){
+if(!confirm('Trwale usunąć wszystkie zadania z tej zakładki ('+count+')?'))return;
+tasks=tasks.filter(t=>topicOf(t)!==activeTopic);
+}else if(count&&choice.startsWith('move:')){
+const target=Number(choice.slice(5));if(!topics.some(x=>x.id===target&&x.id!==activeTopic))return;
+for(const t of tasks)if(topicOf(t)===activeTopic)t.topicId=target;
+}else if(count)return;
+topics=topics.filter(x=>x.id!==activeTopic);activeTopic=topics[0]?.id??null;
+save();$('deleteTopicDialog').close();render();
+};
+$('topicCancel').onclick=()=>$('topicDialog').close();
+$('topicName').oninput=()=>$('topicName').setCustomValidity('');
+$('topicForm').onsubmit=e=>{
+e.preventDefault();const name=$('topicName').value.trim();if(!name)return;
+if(topics.some(x=>x.id!==topicEditing&&x.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl'))){$('topicName').setCustomValidity('Taka zakładka już istnieje.');$('topicName').reportValidity();return}
+if(topicEditing!==null)topics.find(x=>x.id===topicEditing).name=name;
+else{activeTopic=Math.max(0,...topics.map(x=>x.id))+1;topics.push({id:activeTopic,name})}
+save();$('topicDialog').close();render();
+};
+function checklist(t){
+const details=el('details','checks'),summary=el('summary'),content=el('div');
+details.open=openChecks.has(t.id)?openChecks.get(t.id):!!(t.checks&&t.checks.length&&!t.done);
+details.ontoggle=()=>openChecks.set(t.id,details.open);
+details.append(summary,content);
+function draw(){
+const checks=t.checks||[];
+summary.textContent='Punkty do weryfikacji ('+checks.filter(c=>c.done).length+'/'+checks.length+')';
+content.replaceChildren();
+for(const c of checks){
+const row=el('div','checkrow'),label=el('label',c.done?'checked':''),box=el('input');box.type='checkbox';box.checked=!!c.done;
+box.onchange=()=>{c.done=box.checked;label.className=c.done?'checked':'';save();summary.textContent='Punkty do weryfikacji ('+t.checks.filter(x=>x.done).length+'/'+t.checks.length+')'};
+label.append(box,document.createTextNode(' '+c.text));
+const remove=el('button','removeCheck','Usuń');remove.type='button';remove.setAttribute('aria-label','Usuń punkt: '+c.text);
+remove.onclick=()=>{t.checks=t.checks.filter(x=>x.id!==c.id);save();draw()};
+row.append(label,remove);content.append(row);
+}
+const form=el('form','addCheck'),input=el('input'),add=el('button','','Dodaj');input.placeholder='Nowy punkt';input.setAttribute('aria-label','Nowy punkt do weryfikacji');add.type='submit';form.append(input,add);
+form.onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(!text)return;
+if((t.checks||[]).some(c=>c.text.toLocaleLowerCase('pl')===text.toLocaleLowerCase('pl'))){input.setCustomValidity('Taki punkt już istnieje.');input.reportValidity();return}
+if(!t.checks)t.checks=[];t.checks.push({id:Math.max(0,...t.checks.map(c=>c.id))+1,text,done:false});save();draw();content.querySelector('.addCheck input').focus()};
+input.oninput=()=>input.setCustomValidity('');content.append(form);
+}
+draw();return details;
+}
+function render(){
+const now=new Date(),today=iso(now),end=new Date(now);end.setDate(end.getDate()+6);const week=iso(end);
+const day3=new Date(now),day7=new Date(now);day3.setDate(day3.getDate()+3);day7.setDate(day7.getDate()+7);
+renderTopics(today,iso(day3),iso(day7));
+const topicTasks=tasks.filter(t=>topicOf(t)===activeTopic);
+$('now').textContent=now.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const late=t=>!t.done&&t.date&&t.date<today;
+$('openCount').textContent=topicTasks.filter(t=>!t.done).length;$('lateCount').textContent=topicTasks.filter(late).length;$('doneCount').textContent=topicTasks.filter(t=>t.done).length;
+const root=$('list');root.replaceChildren();
+$('archiveOption').hidden=view!=='done';
+let filtered=topicTasks.filter(t=>view==='done'?t.done:!t.done);
+if(view==='done'&&!$('showArchive').checked)filtered=filtered.filter(t=>!archived(t));
+if(view==='today')filtered=filtered.filter(t=>t.date===today);
+if(view==='week')filtered=filtered.filter(t=>t.date>=today&&t.date<=week);
+if(view==='late')filtered=filtered.filter(late);
+filtered.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||a.id-b.id);
+const groups=new Map();
+for(const t of filtered){const group=t.done?'Zadania zakończone':late(t)?'Zaległe':t.date===today?'Na dziś':t.date?'Nadchodzące':'Bez terminu';const k=group==='Nadchodzące'?group+' · '+dateText(t.date):group;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
+if(!groups.size){root.append(el('p','empty','Brak zadań w tym widoku.'));return}
+for(const [title,items] of groups){
+const section=el('section'),heading=el('div','section-title');heading.append(el('h2','',title),el('span','badge',items.length));section.append(heading);
+for(const t of items){
+const row=el('article','task'+(t.done?' done':'')+(late(t)?' overdue-task':'')),label=el('label'),box=el('input');box.type='checkbox';box.checked=!!t.done;box.setAttribute('aria-label','Zakończ: '+t.name);
+box.onchange=()=>changeDone(t,box.checked);label.append(box);
+const body=el('div','body'),meta=el('div','meta'+(late(t)?' late':''));
+meta.append(document.createTextNode((t.dateLabel||dateText(t.date))+' · '));
+const priority=t.priority||'Nieustalony';
+meta.append(el('span',priority==='Wysoki'?'priority-high':priority==='Średni'?'priority-medium':'',priority));
+if(repeatNames[t.repeat])meta.append(document.createTextNode(' · ↻ '+repeatNames[t.repeat]));
+body.append(el('div','name',t.name),meta);
+body.append(checklist(t));
+const actions=el('div','taskActions'),edit=el('button','edit','Edytuj');edit.onclick=()=>openForm(t);actions.append(edit);
+const remove=el('button','deleteDone','Usuń');remove.onclick=()=>{
+if(confirm('Trwale usunąć zadanie „'+t.name+'”?')){tasks=tasks.filter(x=>x.id!==t.id);save();render()}
+};actions.append(remove);
+row.append(label,body,actions);section.append(row);
+}root.append(section)}
+}
+function repeatOptions(){
+const repeat=$('repeat').value;
+$('monthOption').hidden=repeat!=='monthly';
+$('monthDay').disabled=repeat!=='monthly';
+$('date').required=repeat!=='none'&&repeat!=='custom';
+}
+$('repeat').onchange=repeatOptions;
+function openForm(t){
+editing=t?t.id:null;$('formTitle').textContent=t?'Edytuj zadanie':'Dodaj zadanie';
+$('taskTopic').replaceChildren();for(const topic of topics){const option=el('option','',topic.name);option.value=topic.id;$('taskTopic').append(option)}
+$('taskTopic').value=t?topicOf(t):activeTopic;
+$('name').value=t?t.name:'';$('date').value=t?t.date:'';$('dateLabel').value=t?(t.dateLabel||''):'';
+$('priority').value=t?t.priority:'Nieustalony';$('repeat').value=t?(t.repeat||'none'):'none';
+$('monthDay').value=t?(t.monthDay||''):'';repeatOptions();$('dialog').showModal();
+}
+$('new').onclick=()=>openForm(null);$('cancel').onclick=()=>$('dialog').close();
+$('form').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;
+const current=tasks.find(t=>t.id===editing),topicId=Number($('taskTopic').value);
+if((!current||current.name!==name||topicOf(current)!==topicId)&&tasks.some(t=>topicOf(t)===topicId&&!t.done&&t.id!==editing&&t.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl'))){alert('Takie zadanie już istnieje w tej zakładce.');return}
+const values={name,topicId,date:$('date').value,dateLabel:$('dateLabel').value.trim(),priority:$('priority').value,repeat:$('repeat').value,monthDay:$('repeat').value==='monthly'?Number($('monthDay').value)||null:null};
+if(current){if(current.date!==values.date||current.repeat!==values.repeat)values.anchorDate=values.date;Object.assign(current,values)}
+else tasks.push({...values,id:taskId(),anchorDate:values.date,done:false});
+save();$('dialog').close();render()};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
+$('showArchive').onchange=render;
+$('backup').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({tasks,topics,activeTopic},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='lista-zadan-kopia.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+const file=e.target.files[0];if(!file)return;
+try{
+const data=JSON.parse(await file.text()),legacy=Array.isArray(data);
+const importedTasks=legacy?data:data.tasks,importedTopics=legacy?[{id:1,name:'Moje zadania'}]:data.topics;
+if(!Array.isArray(importedTopics)||!importedTopics.every(x=>x&&Number.isInteger(x.id)&&typeof x.name==='string')||new Set(importedTopics.map(x=>x.id)).size!==importedTopics.length)throw Error();
+if(!Array.isArray(importedTasks)||!importedTasks.every(t=>t&&Number.isInteger(t.id)&&typeof t.name==='string'&&typeof t.date==='string'&&typeof t.done==='boolean'&&importedTopics.some(x=>x.id===topicOf(t)))||new Set(importedTasks.map(t=>t.id)).size!==importedTasks.length)throw Error();
+if(confirm('Wczytanie kopii zastąpi wszystkie obecne zakładki i zadania. Kontynuować?')){
+tasks=importedTasks;topics=importedTopics;activeTopic=topics.some(x=>x.id===data.activeTopic)?data.activeTopic:(topics[0]?.id??null);save();render();
+}
+}catch(err){$('notice').textContent='Nieprawidłowa kopia listy.'}
+e.target.value='';
+};
+render();
+let displayedDay=iso(new Date());
+setInterval(()=>{const day=iso(new Date());if(day!==displayedDay){displayedDay=day;render()}},60000);
+</script>
+<script>
+let installPrompt=null;
+const installButton=document.getElementById('install');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(!standalone && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')) installButton.hidden=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});
+window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.hidden=true});
+installButton.onclick=async()=>{
+  if(installPrompt){const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;return}
+  alert('Na telefonie iPhone lub iPad otwórz stronę w Safari i wybierz Udostępnij → Do ekranu początkowego. W Chrome lub Edge użyj menu przeglądarki i wybierz instalację aplikacji.');
+};
+if('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{document.getElementById('notice').textContent='Nie udało się włączyć działania offline.'});
+}
+</script>
+<script>
+document.getElementById('resetDemo').onclick=()=>{
+  if(confirm('Przywrócić przykłady? Zmiany w tej wersji demo zostaną usunięte.')){
+    localStorage.removeItem('moj-menadzer-zadan-demo-v1');
+    localStorage.removeItem('moj-menadzer-zadan-demo-v1-topics');
+    location.reload();
+  }
+};
+</script>
+<script>
+const trialStartKey='moj-menadzer-zadan-demo-trial-start-v1';
+const trialLength=30*24*60*60*1000;
+let trialStart=Date.now();
+try {
+  const saved=Number(localStorage.getItem(trialStartKey));
+  if(Number.isFinite(saved)&&saved>0)trialStart=saved;
+  else localStorage.setItem(trialStartKey,String(trialStart));
+} catch(e) { document.getElementById('trialInfo').textContent='Nie można zapisać daty rozpoczęcia demo.'; }
+function checkDemoTrial(){
+  const remaining=trialStart+trialLength-Date.now();
+  const locked=remaining<=0;
+  document.querySelector('main').classList.toggle('trial-locked',locked);
+  document.getElementById('trialLock').hidden=!locked;
+  if(locked)document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  else document.getElementById('trialInfo').textContent='Pozostało dni demo: '+Math.ceil(remaining/86400000)+'.';
+}
+document.getElementById('exportTrial').onclick=()=>document.getElementById('backup').click();
+checkDemoTrial();
+document.addEventListener('visibilitychange',checkDemoTrial);
+setInterval(checkDemoTrial,30000);
+</script>
+</body>
+</html>
